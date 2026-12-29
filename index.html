@@ -1,0 +1,1362 @@
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMULASI UKKJ GURU — Guru Ahli Pertama ke Guru Ahli Muda</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#071426',
+              900: '#0B2545',
+              800: '#13315C',
+              700: '#1D4373',
+            },
+            gold: {
+              500: '#D4AF37',
+              400: '#E2C35B',
+              100: '#FDF6E2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+    }
+    .nav-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nav-grid::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Government CBT Header -->
+  <header class="bg-navy-900 text-white border-b-4 border-gold-500 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <button onclick="navigate('beranda')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-xl bg-navy-800 border border-gold-500/60 flex items-center justify-center shrink-0 group-hover:bg-navy-700 transition">
+          <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+            <path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-wide text-sm sm:text-base text-white">SIMULASI UKKJ GURU</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40">CBT Mode</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-sky-200 leading-tight">Ahli Pertama ke Ahli Muda</p>
+        </div>
+      </button>
+
+      <!-- Active Exam Timer Badge -->
+      <div id="headerTimerBox" class="hidden items-center gap-2 bg-navy-950 border border-gold-500/50 px-3 py-1.5 rounded-xl">
+        <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+        </svg>
+        <span id="headerTimerText" class="font-mono font-bold text-sm sm:text-base text-gold-400">150:00</span>
+      </div>
+
+      <!-- Quick Nav (non-exam) -->
+      <nav id="headerNav" class="hidden md:flex items-center gap-1 text-sm">
+        <button onclick="navigate('beranda')" class="px-3 py-1.5 rounded-lg hover:bg-navy-800 transition">Beranda</button>
+        <button onclick="startPracticeSetup()" class="px-3 py-1.5 rounded-lg hover:bg-navy-800 transition">Latihan</button>
+        <button onclick="navigate('bank')" class="px-3 py-1.5 rounded-lg hover:bg-navy-800 transition">Bank Soal</button>
+        <button onclick="navigate('riwayat')" class="px-3 py-1.5 rounded-lg hover:bg-navy-800 transition">Riwayat</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast / Alert Banner for Timer Warnings & Messages -->
+  <div id="toastBanner" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden no-print">
+    <div id="toastInner" class="rounded-xl shadow-xl border p-4 flex items-start gap-3 bg-white">
+      <div id="toastIcon" class="shrink-0 mt-0.5"></div>
+      <div class="flex-1 text-sm">
+        <p id="toastTitle" class="font-bold text-navy-900"></p>
+        <p id="toastMessage" class="text-slate-600 mt-0.5"></p>
+      </div>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-slate-700 font-bold px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-950 text-slate-300 text-xs py-5 px-4 border-t border-navy-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <p>SIMULASI UKKJ GURU — Uji Kompetensi Kenaikan Jenjang Jabatan Fungsional Guru (Ahli Pertama ke Ahli Muda)</p>
+      <p class="text-gold-400/90">Catatan: Nilai simulasi bukan nilai kelulusan resmi UKKJ.</p>
+    </div>
+  </footer>
+
+  <!-- Confirmation / Info Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="modalTitle" class="text-lg font-bold text-navy-900">Konfirmasi</h3>
+      <p id="modalDesc" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div id="modalStats" class="mt-4 grid grid-cols-3 gap-2 text-center hidden"></div>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="modalCancel" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Batal</button>
+        <button id="modalConfirm" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white font-semibold text-sm hover:bg-navy-800 transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANK SOAL UKKJ GURU (80 Soal: 68 SJT + 12 Studi Kasus)
+    // =========================================================================
+    const CATEGORIES = {
+      TEKNIS: 'Kompetensi Teknis',
+      MANAJERIAL: 'Kompetensi Manajerial',
+      SOSKUL: 'Kompetensi Sosial Kultural',
+      STUDI_KASUS: 'Studi Kasus'
+    };
+
+    const SUBTOPICS = {
+      TEKNIS: [
+        'Kompetensi pedagogik',
+        'Kompetensi profesional',
+        'Perencanaan pembelajaran',
+        'Pelaksanaan pembelajaran',
+        'Asesmen dan evaluasi pembelajaran',
+        'Pembelajaran berdiferensiasi',
+        'Pengelolaan kelas',
+        'Refleksi dan tindak lanjut pembelajaran',
+        'Literasi dan numerasi',
+        'Pemanfaatan teknologi digital dalam pembelajaran',
+        'Pengembangan kompetensi guru'
+      ],
+      MANAJERIAL: [
+        'Integritas',
+        'Kerja sama',
+        'Komunikasi',
+        'Orientasi pada hasil',
+        'Pelayanan publik',
+        'Pengambilan keputusan',
+        'Pengembangan diri dan orang lain',
+        'Mengelola perubahan'
+      ],
+      SOSKUL: [
+        'Perekat bangsa',
+        'Toleransi dan keberagaman',
+        'Pelayanan yang inklusif',
+        'Menghargai perbedaan',
+        'Penyelesaian konflik',
+        'Etika dan profesionalisme ASN'
+      ],
+      STUDI_KASUS: [
+        'Permasalahan pembelajaran di kelas',
+        'Konflik antarsiswa',
+        'Permasalahan komunikasi dengan orang tua',
+        'Kolaborasi dengan rekan guru',
+        'Pengambilan keputusan dalam situasi sulit',
+        'Permasalahan kedisiplinan',
+        'Penggunaan teknologi dalam pembelajaran',
+        'Peningkatan mutu layanan pendidikan'
+      ]
+    };
+
+    const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
+
+    // Curated high-quality SJT & Case Study bank + procedural generator to reach exact 80 items (68 SJT + 12 Studi Kasus)
+    const SEED_QUESTIONS = [
+      {
+        id: 1,
+        type: 'SJT',
+        category: 'TEKNIS',
+        subtopic: 'Pembelajaran berdiferensiasi',
+        context: 'Dalam kelas IX, hasil asesmen diagnostik awal menunjukkan tiga kelompok kesiapan belajar: mahir, berkembang, dan perlu bimbingan. Anda diminta mengajar materi teks eksposisi.',
+        question: 'Tindakan paling tepat yang mencerminkan pembelajaran berdiferensiasi efektif adalah...',
+        options: {
+          A: 'Menyusun modul ajar dengan diferensiasi konten, proses, dan produk sesuai tingkat kesiapan serta memantau kemajuan tiap kelompok.',
+          B: 'Memberikan tugas tambahan yang jauh lebih banyak kepada kelompok mahir agar tidak mengganggu kelompok lain.',
+          C: 'Menyamakan seluruh LKPD agar penilaian akhir lebih mudah diadministrasikan dan seragam.',
+          D: 'Meminta siswa mahir menjadi guru pendamping penuh sepanjang semester tanpa bimbingan guru.',
+          E: 'Menunda materi inti hingga seluruh siswa mencapai nilai KKM pada asesmen diagnostik.'
+        },
+        answer: 'A',
+        explanation: 'Pembelajaran berdiferensiasi menyesuaikan konten, proses, atau produk berdasarkan kesiapan, minat, dan profil belajar murid dengan tetap menjaga target capaian.',
+        distractorNote: 'Opsi B–E mengabaikan keadilan belajar, membebani murid, atau menghambat ketercapaian kurikulum.',
+        regulation: 'Permendikbudristek Implementasi Kurikulum Merdeka & Standar Proses'
+      },
+      {
+        id: 2,
+        type: 'SJT',
+        category: 'TEKNIS',
+        subtopic: 'Asesmen dan evaluasi pembelajaran',
+        context: 'Setelah ulangan harian, 55% peserta didik gagal pada indikator analisis data grafik. Waktu pertemuan berikutnya terbatas sebelum memasuki bab baru.',
+        question: 'Langkah paling profesional yang sebaiknya Anda lakukan adalah...',
+        options: {
+          A: 'Melakukan analisis butir soal, memberikan pembelajaran ulang terfokus pada indikator analisis grafik, lalu mengadakan asesmen formatif susulan.',
+          B: 'Menaikkan nilai secara proporsional agar ketuntasan klasikal memenuhi target sekolah.',
+          C: 'Melanjutkan bab baru sambil memberikan catatan ringkas untuk dipelajari mandiri di rumah.',
+          D: 'Mengganti bobot ulangan harian menjadi lebih kecil agar tidak memengaruhi rapor.',
+          E: 'Memberikan soal remedial dengan tingkat kesulitan jauh lebih rendah tanpa membahas kesalahan.'
+        },
+        answer: 'A',
+        explanation: 'Asesmen berfungsi sebagai umpan balik perbaikan pembelajaran. Analisis kesalahan dan remediasi terarah menyelesaikan akar masalah kompetensi.',
+        distractorNote: 'Manipulasi nilai atau mengabaikan miskonsepsi melanggar integritas akademik dan standar evaluasi.',
+        regulation: 'Panduan Pembelajaran dan Asesmen (Kemendikbudristek)'
+      },
+      {
+        id: 3,
+        type: 'SJT',
+        category: 'MANAJERIAL',
+        subtopic: 'Integritas',
+        context: 'Menjelang akreditasi sekolah, kepala sekolah meminta Anda melengkapi dokumen supervisi kelas yang belum sempat dilaksanakan pada semester lalu dengan tanggal mundur.',
+        question: 'Sikap yang paling mencerminkan integritas ASN adalah...',
+        options: {
+          A: 'Menyampaikan secara santun bahwa dokumen tidak dapat direkayasa tanggalnya, lalu menawarkan penyusunan bukti nyata serta rencana perbaikan segera.',
+          B: 'Membuat dokumen sesuai permintaan agar nama baik sekolah dan pimpinan tetap terjaga.',
+          C: 'Menolak secara terbuka di rapat guru agar rekan sejawat mengetahui kondisi sebenarnya.',
+          D: 'Menyalin format supervisi tahun lalu dan mengganti nama siswa secara acak.',
+          E: 'Mengalihkan tugas pembuatan dokumen tersebut kepada guru honorer.'
+        },
+        answer: 'A',
+        explanation: 'Integritas menuntut kejujuran dan kepatuhan pada aturan, namun tetap dikomunikasikan secara beretika dan solutif.',
+        distractorNote: 'Pemalsuan dokumen melanggar kode etik ASN; konfrontasi terbuka merusak tata kelola komunikasi.',
+        regulation: 'UU ASN & Kode Etik Pegawai ASN'
+      },
+      {
+        id: 4,
+        type: 'SJT',
+        category: 'SOSKUL',
+        subtopic: 'Pelayanan yang inklusif',
+        context: 'Seorang peserta didik dengan hambatan pendengaran ringan baru pindah ke kelas Anda. Beberapa teman sekelasnya sering mengabaikannya saat diskusi kelompok.',
+        question: 'Tindakan paling tepat untuk membangun lingkungan inklusif adalah...',
+        options: {
+          A: 'Mengatur posisi duduk strategis, menyediakan instruksi visual/tertulis, serta memfasilitasi norma kolaborasi yang menghargai semua anggota kelompok.',
+          B: 'Menempatkan peserta didik tersebut di kelompok khusus terpisah agar lebih tenang.',
+          C: 'Meminta orang tua menyediakan guru pendamping pribadi setiap hari di kelas.',
+          D: 'Menegur keras siswa yang mengabaikannya di depan seluruh kelas agar jera.',
+          E: 'Memberikan tugas individu saja sehingga tidak perlu berinteraksi dalam kelompok.'
+        },
+        answer: 'A',
+        explanation: 'Inklusivitas diwujudkan melalui aksesibilitas pembelajaran dan pembiasaan empati antarpeserta didik tanpa segregasi.',
+        distractorNote: 'Segregasi atau teguran mempermalukan justru memperlebar jarak sosial.',
+        regulation: 'Permendikbudristek tentang Pendidikan Inklusif'
+      },
+      {
+        id: 5,
+        type: 'STUDI_KASUS',
+        category: 'STUDI_KASUS',
+        subtopic: 'Permasalahan komunikasi dengan orang tua',
+        context: 'Orang tua siswa memprotes keras di grup paguyuban karena anaknya mendapat nilai rendah pada proyek kelompok dan menuding guru tidak adil.',
+        question: 'Respons terbaik yang menunjukkan profesionalisme dan pengelolaan konflik adalah...',
+        options: {
+          A: 'Mengalihkan diskusi ke jalur privat, mengundang pertemuan terjadwal, serta menyiapkan rubrik penilaian dan bukti proses kerja kelompok secara objektif.',
+          B: 'Membalas di grup paguyuban dengan mengunggah hasil kerja siswa tersebut agar publik menilai.',
+          C: 'Membatasi akses komunikasi orang tua dan menyerahkan sepenuhnya kepada wali kelas.',
+          D: 'Menambah nilai proyek siswa tersebut agar polemik di grup cepat selesai.',
+          E: 'Menyalahkan anggota kelompok lain di hadapan orang tua.'
+        },
+        answer: 'A',
+        explanation: 'Menjaga privasi data peserta didik, berkomunikasi empatik, dan berbasis bukti objektif adalah standar penyelesaian konflik layanan pendidikan.',
+        distractorNote: 'Mempermalukan di ruang publik atau mengalah demi meredam konflik merusak kredibilitas guru.',
+        regulation: 'Etika Komunikasi Publik & Perlindungan Data Peserta Didik'
+      },
+      {
+        id: 6,
+        type: 'STUDI_KASUS',
+        category: 'STUDI_KASUS',
+        subtopic: 'Konflik antarsiswa',
+        context: 'Terjadi perundungan verbal antarsiswa akibat perbedaan dialek bahasa daerah setelah jam istirahat. Suasana kelas menjadi tegang.',
+        question: 'Langkah penanganan paling efektif dan berkelanjutan adalah...',
+        options: {
+          A: 'Melakukan mediasi terpisah terlebih dahulu, memulihkan rasa aman korban, lalu mengadakan sesi reflektif kelas tentang keberagaman bahasa dan melaporkannya ke tim TPPK.',
+          B: 'Meminta kedua siswa berjabat tangan di depan kelas dan menganggap masalah selesai.',
+          C: 'Memberikan sanksi skorsing langsung tanpa mendalami latar belakang kejadian.',
+          D: 'Mengabaikan kejadian karena dianggap sekadar candaan antarteman.',
+          E: 'Memindahkan korban ke kelas paralel tanpa pendampingan.'
+        },
+        answer: 'A',
+        explanation: 'Penanganan konflik dan perundungan memerlukan keamanan psikologis, mediasi berjenjang, edukasi kelas, serta mekanisme TPPK.',
+        distractorNote: 'Rekonsiliasi instan atau pembiaran tidak menyembuhkan trauma maupun mengubah perilaku.',
+        regulation: 'Permendikbudristek Pencegahan dan Penanganan Kekerasan di Lingkungan Satuan Pendidikan'
+      }
+    ];
+
+    function buildQuestionBank() {
+      const bank = [...SEED_QUESTIONS];
+      let nextId = bank.length + 1;
+
+      const makeSjt = (category, subtopic, scenario, bestAction, distractors, reg) => {
+        // Shuffle options deterministically per id so every question has varied answer letters
+        const entries = [
+          { text: bestAction, isBest: true },
+          ...distractors.map(d => ({ text: d, isBest: false }))
+        ];
+        const seed = nextId * 17 + category.length * 31;
+        for (let i = entries.length - 1; i > 0; i--) {
+          const j = (seed + i * 13) % (i + 1);
+          [entries[i], entries[j]] = [entries[j], entries[i]];
+        }
+        const options = {};
+        let answer = 'A';
+        const distractorNotes = [];
+        entries.forEach((item, idx) => {
+          const key = OPTION_KEYS[idx];
+          options[key] = item.text;
+          if (item.isBest) answer = key;
+          else distractorNotes.push(`${key}: kurang optimal karena belum menyentuh aspek dampak jangka panjang atau tata kelola yang tepat.`);
+        });
+
+        bank.push({
+          id: nextId++,
+          type: 'SJT',
+          category,
+          subtopic,
+          context: scenario,
+          question: 'Tindakan manakah yang paling tepat dan berdampak paling positif untuk Anda lakukan?',
+          options,
+          answer,
+          explanation: `Pilihan ${answer} paling tepat karena menyeimbangkan ketepatan tindakan, etika profesi, kolaborasi, dan dampak nyata bagi peserta didik pada aspek ${subtopic.toLowerCase()}.`,
+          distractorNote: distractorNotes.slice(0, 2).join(' '),
+          regulation: reg
+        });
+      };
+
+      // Generate remaining 62 SJT questions (total 68 SJT)
+      const teknisTopics = SUBTOPICS.TEKNIS;
+      for (let i = 0; i < 32; i++) {
+        const sub = teknisTopics[i % teknisTopics.length];
+        makeSjt(
+          'TEKNIS',
+          sub,
+          `Dalam pelaksanaan tugas sebagai Guru Ahli Pertama menuju Ahli Muda, Anda menghadapi tantangan terkait ${sub.toLowerCase()} yang memengaruhi kualitas pencapaian kompetensi peserta didik.`,
+          `Merancang intervensi berbasis data hasil belajar, berdiskusi dengan rekan sejawat, dan mengevaluasi dampaknya secara berkala.`,
+          [
+            `Menerapkan prosedur lama yang biasa dilakukan tanpa meninjau kebutuhan aktual peserta didik.`,
+            `Menyerahkan penyesuaian teknis sepenuhnya kepada koordinator kurikulum tanpa uji coba di kelas.`,
+            `Mengurangi kedalaman materi agar seluruh peserta didik cepat menyelesaikan tugas.`,
+            `Menunda tindak lanjut hingga akhir semester saat evaluasi rapor berlangsung.`
+          ],
+          'Standar Proses & Pengembangan Keprofesian Berkelanjutan (PKB) Guru'
+        );
+      }
+
+      const manTopics = SUBTOPICS.MANAJERIAL;
+      for (let i = 0; i < 18; i++) {
+        const sub = manTopics[i % manTopics.length];
+        makeSjt(
+          'MANAJERIAL',
+          sub,
+          `Di lingkungan satuan pendidikan, muncul kebutuhan koordinasi lintas unit terkait ${sub.toLowerCase()} yang menuntut ketepatan tata kelola dan akuntabilitas.`,
+          `Menyusun rencana kerja terukur, mengomunikasikan peran secara transparan, serta memastikan kesesuaian dengan regulasi yang berlaku.`,
+          [
+            `Mengambil keputusan sepihak agar proses berjalan cepat tanpa melibatkan pihak terkait.`,
+            `Menunggu instruksi tertulis berulang meskipun risiko keterlambatan sudah terlihat.`,
+            `Memprioritaskan kecepatan pelaporan administratif di atas kualitas layanan.`,
+            `Menghindari rapat koordinasi karena khawatir terjadi perbedaan pendapat.`
+          ],
+          'PermenPANRB Standar Kompetensi Manajerial ASN'
+        );
+      }
+
+      const sosTopics = SUBTOPICS.SOSKUL;
+      for (let i = 0; i < 18; i++) {
+        const sub = sosTopics[i % sosTopics.length];
+        makeSjt(
+          'SOSKUL',
+          sub,
+          `Komunitas sekolah memiliki latar belakang sosial, budaya, dan keyakinan yang beragam. Sebuah dinamika muncul terkait ${sub.toLowerCase()}.`,
+          `Menjadi teladan sikap moderat, memfasilitasi dialog yang setara, dan menjaga kohesi warga sekolah sesuai nilai kebangsaan.`,
+          [
+            `Membatasi interaksi antarkelompok untuk meminimalkan potensi gesekan.`,
+            `Memihak kelompok mayoritas demi menjaga stabilitas jangka pendek.`,
+            `Mengabaikan isu tersebut karena dianggap berada di luar jam pelajaran.`,
+            `Memberikan ceramah satu arah tanpa ruang refleksi bagi peserta didik.`
+          ],
+          'Nilai Dasar ASN BerAKHLAK & Moderasi Beragama'
+        );
+      }
+
+      // Generate remaining 10 Studi Kasus (total 12 Studi Kasus)
+      const caseTopics = SUBTOPICS.STUDI_KASUS;
+      for (let i = 0; i < 10; i++) {
+        const sub = caseTopics[i % caseTopics.length];
+        const entries = [
+          {
+            text: `Melakukan asesmen akar masalah secara objektif, melibatkan pihak terkait (wali kelas, BK, orang tua, atau pimpinan), serta menetapkan rencana aksi terukur dengan evaluasi berkala.`,
+            isBest: true
+          },
+          {
+            text: `Menjatuhkan sanksi administratif secepatnya agar menjadi contoh bagi warga sekolah lain.`,
+            isBest: false
+          },
+          {
+            text: `Mengalihkan penanganan sepenuhnya kepada pihak luar tanpa dokumentasi tindak lanjut di sekolah.`,
+            isBest: false
+          },
+          {
+            text: `Menunda penanganan hingga situasi mereda dengan sendirinya.`,
+            isBest: false
+          },
+          {
+            text: `Meminta satu pihak mengalah demi menjaga keharmonisan semu.`,
+            isBest: false
+          }
+        ];
+        const seed = nextId * 23;
+        for (let k = entries.length - 1; k > 0; k--) {
+          const j = (seed + k * 7) % (k + 1);
+          [entries[k], entries[j]] = [entries[j], entries[k]];
+        }
+        const options = {};
+        let answer = 'A';
+        entries.forEach((item, idx) => {
+          const key = OPTION_KEYS[idx];
+          options[key] = item.text;
+          if (item.isBest) answer = key;
+        });
+
+        bank.push({
+          id: nextId++,
+          type: 'STUDI_KASUS',
+          category: 'STUDI_KASUS',
+          subtopic: sub,
+          context: `Studi Kasus (${sub}): Sebuah permasalahan nyata terjadi di satuan pendidikan Anda yang berdampak pada proses belajar, kedisiplinan, atau layanan pendidikan.`,
+          question: 'Rancangan penyelesaian studi kasus yang paling komprehensif dan etis adalah...',
+          options,
+          answer,
+          explanation: `Jawaban ${answer} paling tepat karena menggunakan pendekatan diagnostik, kolaboratif, beretika, dan berorientasi pada pemulihan mutu layanan pendidikan.`,
+          distractorNote: 'Opsi lain bersifat reaktif, menghindar, atau mengabaikan keadilan prosedural.',
+          regulation: 'Pedoman Penyelenggaraan UKKJ & Manajemen Sekolah'
+        });
+      }
+
+      return bank.slice(0, 80);
+    }
+
+    const QUESTION_BANK = buildQuestionBank();
+
+    // =========================================================================
+    // 2. STATE & STORAGE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEYS = {
+      IDENTITY: 'ukkj_identity_v1',
+      HISTORY: 'ukkj_history_v1',
+      PREFS: 'ukkj_prefs_v1'
+    };
+
+    const state = {
+      view: 'beranda',
+      mode: 'SIMULASI', // 'SIMULASI' | 'LATIHAN'
+      identity: loadJson(STORAGE_KEYS.IDENTITY, {
+        nama: '', nip: '', nuptk: '', instansi: '', kabupaten: '', provinsi: ''
+      }),
+      prefs: loadJson(STORAGE_KEYS.PREFS, {
+        shuffleQuestions: true,
+        shuffleOptions: true,
+        practiceCategory: 'ALL',
+        practiceCount: 20
+      }),
+      history: loadJson(STORAGE_KEYS.HISTORY, []),
+      exam: null, // active exam session
+      lastResult: null,
+      warningsShown: { m15: false, m5: false, m1: false },
+      timerInterval: null,
+      bankFilter: 'ALL',
+      bankSearch: ''
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS (Toast & Modal)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(title, message, tone = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+
+      const tones = {
+        info: { border: 'border-sky-500', badge: 'bg-sky-100 text-sky-700', sym: 'ℹ' },
+        warn: { border: 'border-amber-500', badge: 'bg-amber-100 text-amber-800', sym: '!' },
+        danger: { border: 'border-rose-600', badge: 'bg-rose-100 text-rose-700', sym: '!' }
+      };
+      const t = tones[tone] || tones.info;
+      inner.className = `rounded-xl shadow-xl border-l-4 ${t.border} p-4 flex items-start gap-3 bg-white`;
+      icon.className = `w-6 h-6 rounded-full ${t.badge} font-extrabold flex items-center justify-center text-xs`;
+      icon.textContent = t.sym;
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 6500);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function openModal({ title, desc, stats = [], confirmText = 'Ya, Lanjutkan', cancelText = 'Batal', onConfirm }) {
+      const backdrop = document.getElementById('modalBackdrop');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      const statsEl = document.getElementById('modalStats');
+      if (stats.length) {
+        statsEl.classList.remove('hidden');
+        statsEl.innerHTML = stats.map(s => `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+            <div class="text-lg font-extrabold text-navy-900">${s.value}</div>
+            <div class="text-[11px] text-slate-500">${s.label}</div>
+          </div>
+        `).join('');
+      } else {
+        statsEl.classList.add('hidden');
+      }
+
+      const btnConfirm = document.getElementById('modalConfirm');
+      const btnCancel = document.getElementById('modalCancel');
+      btnConfirm.textContent = confirmText;
+      btnCancel.textContent = cancelText;
+
+      const close = () => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      };
+
+      btnCancel.onclick = close;
+      btnConfirm.onclick = () => {
+        close();
+        if (onConfirm) onConfirm();
+      };
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & RENDERING
+    // =========================================================================
+    function navigate(view) {
+      if (view !== 'ujian' && state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.view = view;
+      updateHeader();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeader() {
+      const timerBox = document.getElementById('headerTimerBox');
+      const nav = document.getElementById('headerNav');
+      if (state.view === 'ujian' && state.exam) {
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        nav.classList.add('md:hidden');
+      } else {
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+        nav.classList.remove('md:hidden');
+      }
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      switch (state.view) {
+        case 'beranda': app.innerHTML = renderBeranda(); break;
+        case 'identitas': app.innerHTML = renderIdentitas(); break;
+        case 'ujian': app.innerHTML = renderUjian(); break;
+        case 'hasil': app.innerHTML = renderHasil(); bindResultCharts(); break;
+        case 'pembahasan': app.innerHTML = renderPembahasan(); break;
+        case 'bank': app.innerHTML = renderBankSoal(); break;
+        case 'riwayat': app.innerHTML = renderRiwayat(); break;
+        default: app.innerHTML = renderBeranda();
+      }
+    }
+
+    // --- HALAMAN BERANDA ---
+    function renderBeranda() {
+      return `
+        <section class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-gold-500/30 relative overflow-hidden">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-400 text-xs font-semibold">
+                <span>Uji Kompetensi Kenaikan Jenjang Jabatan Fungsional Guru</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                SIMULASI <span class="text-gold-400">UKKJ GURU</span>
+              </h1>
+              <p class="text-lg sm:text-xl font-semibold text-sky-100">
+                Guru Ahli Pertama ke Guru Ahli Muda
+              </p>
+              <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                Persiapkan diri menghadapi UKKJ ASN melalui simulasi CAT/CBT yang realistis, soal Situational Judgement Test (SJT) dan studi kasus berbasis kompetensi, timer otomatis, serta pembahasan komprehensif.
+              </p>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="openIdentityFor('SIMULASI')" class="px-6 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow-lg transition flex items-center gap-2">
+                  <span>MULAI SIMULASI</span>
+                </button>
+                <button onclick="openIdentityFor('LATIHAN')" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/25 transition">
+                  LATIHAN SOAL
+                </button>
+                <button onclick="navigate('bank')" class="px-5 py-3.5 rounded-xl bg-navy-950/70 hover:bg-navy-950 text-sky-100 font-semibold text-sm border border-sky-400/30 transition">
+                  BANK SOAL
+                </button>
+                <button onclick="navigate('riwayat')" class="px-5 py-3.5 rounded-xl bg-navy-950/70 hover:bg-navy-950 text-sky-100 font-semibold text-sm border border-sky-400/30 transition">
+                  RIWAYAT HASIL
+                </button>
+              </div>
+            </div>
+
+            <!-- Teacher SVG Illustration -->
+            <div class="lg:col-span-5 flex justify-center">
+              <div class="bg-white/5 border border-white/15 rounded-2xl p-6 w-full max-w-sm">
+                <svg viewBox="0 0 320 240" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="20" y="24" width="280" height="165" rx="16" fill="#0B2545" stroke="#D4AF37" stroke-width="2.5"/>
+                  <rect x="38" y="42" width="140" height="14" rx="7" fill="#38BDF8" fill-opacity="0.45"/>
+                  <rect x="38" y="66" width="190" height="10" rx="5" fill="#E2E8F0" fill-opacity="0.35"/>
+                  <rect x="38" y="86" width="160" height="10" rx="5" fill="#E2E8F0" fill-opacity="0.25"/>
+                  <circle cx="250" cy="72" r="24" fill="#D4AF37" fill-opacity="0.2" stroke="#D4AF37" stroke-width="2"/>
+                  <path d="M242 73L248 79L260 66" stroke="#E2C35B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- Teacher Silhouette -->
+                  <circle cx="110" cy="156" r="20" fill="#FDE68A"/>
+                  <path d="M78 214C78 192 92 178 110 178C128 178 142 192 142 214" fill="#D4AF37"/>
+                  <path d="M88 146C88 132 132 132 132 146" fill="#071426"/>
+                  <!-- Book -->
+                  <rect x="165" y="168" width="90" height="46" rx="6" fill="#FFFFFF"/>
+                  <line x1="210" y1="168" x2="210" y2="214" stroke="#0B2545" stroke-width="2"/>
+                </svg>
+                <p class="text-center text-xs text-sky-200 mt-3">Standar CBT: 80 Soal • 150 Menit • SJT &amp; Studi Kasus</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Exam Specification Cards -->
+        <section class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <p class="text-xs font-bold uppercase text-sky-700">Jumlah Soal</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">80 Soal</p>
+            <p class="text-xs text-slate-500 mt-1">Pilihan ganda A, B, C, D, dan E</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <p class="text-xs font-bold uppercase text-sky-700">Durasi Ujian</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">150 Menit</p>
+            <p class="text-xs text-slate-500 mt-1">Timer otomatis + peringatan waktu</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <p class="text-xs font-bold uppercase text-sky-700">Komposisi SJT</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">68 Soal</p>
+            <p class="text-xs text-slate-500 mt-1">Teknis, Manajerial, Sosial Kultural</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <p class="text-xs font-bold uppercase text-sky-700">Studi Kasus</p>
+            <p class="text-2xl font-extrabold text-navy-900 mt-1">12 Soal</p>
+            <p class="text-xs text-slate-500 mt-1">Analisis situasi nyata di sekolah</p>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- HALAMAN IDENTITAS PESERTA ---
+    function openIdentityFor(mode) {
+      state.mode = mode;
+      navigate('identitas');
+    }
+
+    function renderIdentitas() {
+      const id = state.identity;
+      const prefs = state.prefs;
+      const isPractice = state.mode === 'LATIHAN';
+
+      return `
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${isPractice ? 'bg-sky-100 text-sky-800' : 'bg-gold-100 text-navy-900 border border-gold-500/40'}">
+                Mode: ${isPractice ? 'Latihan Soal' : 'Simulasi Penuh (80 Soal / 150 Menit)'}
+              </span>
+              <h2 class="text-2xl font-extrabold text-navy-900 mt-2">Identitas Peserta</h2>
+              <p class="text-sm text-slate-500">Lengkapi data peserta sebelum memulai ujian CBT.</p>
+            </div>
+            <button onclick="navigate('beranda')" class="text-sm font-semibold text-slate-600 hover:text-navy-900">← Kembali</button>
+          </div>
+
+          <form onsubmit="handleStartExam(event)" class="mt-6 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-semibold text-navy-900 mb-1">Nama Lengkap <span class="text-rose-600">*</span></label>
+                <input id="inpNama" type="text" required value="${escapeAttr(id.nama)}" placeholder="Contoh: Budi Santoso, S.Pd." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-navy-900 mb-1">NIP (Opsional)</label>
+                <input id="inpNip" type="text" value="${escapeAttr(id.nip)}" placeholder="19xxxxxxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-navy-900 mb-1">NUPTK (Opsional)</label>
+                <input id="inpNuptk" type="text" value="${escapeAttr(id.nuptk)}" placeholder="16 digit NUPTK" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-semibold text-navy-900 mb-1">Instansi / Sekolah <span class="text-rose-600">*</span></label>
+                <input id="inpInstansi" type="text" required value="${escapeAttr(id.instansi)}" placeholder="Contoh: UPTD SDN 1 Banjar" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-navy-900 mb-1">Kabupaten / Kota <span class="text-rose-600">*</span></label>
+                <input id="inpKab" type="text" required value="${escapeAttr(id.kabupaten)}" placeholder="Contoh: Kota Banjar" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-navy-900 mb-1">Provinsi <span class="text-rose-600">*</span></label>
+                <input id="inpProv" type="text" required value="${escapeAttr(id.provinsi)}" placeholder="Contoh: Jawa Barat" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+              </div>
+            </div>
+
+            ${isPractice ? `
+              <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-sky-900 mb-1">Kategori Latihan</label>
+                  <select id="selCat" class="w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-sm">
+                    <option value="ALL" ${prefs.practiceCategory === 'ALL' ? 'selected' : ''}>Semua Kategori</option>
+                    <option value="TEKNIS" ${prefs.practiceCategory === 'TEKNIS' ? 'selected' : ''}>Kompetensi Teknis</option>
+                    <option value="MANAJERIAL" ${prefs.practiceCategory === 'MANAJERIAL' ? 'selected' : ''}>Kompetensi Manajerial</option>
+                    <option value="SOSKUL" ${prefs.practiceCategory === 'SOSKUL' ? 'selected' : ''}>Kompetensi Sosial Kultural</option>
+                    <option value="STUDI_KASUS" ${prefs.practiceCategory === 'STUDI_KASUS' ? 'selected' : ''}>Studi Kasus</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-sky-900 mb-1">Jumlah Soal Latihan</label>
+                  <select id="selCount" class="w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-sm">
+                    <option value="10" ${prefs.practiceCount === 10 ? 'selected' : ''}>10 Soal (19 Menit)</option>
+                    <option value="20" ${prefs.practiceCount === 20 ? 'selected' : ''}>20 Soal (38 Menit)</option>
+                    <option value="40" ${prefs.practiceCount === 40 ? 'selected' : ''}>40 Soal (75 Menit)</option>
+                  </select>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Shuffle Preferences -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap gap-6">
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                <input id="chkShuffleQ" type="checkbox" ${prefs.shuffleQuestions ? 'checked' : ''} class="rounded text-navy-900" />
+                Acak urutan soal
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                <input id="chkShuffleO" type="checkbox" ${prefs.shuffleOptions ? 'checked' : ''} class="rounded text-navy-900" />
+                Acak pilihan jawaban (A–E)
+              </label>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm shadow-md transition">
+                MULAI UJIAN →
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleStartExam(e) {
+      e.preventDefault();
+      const identity = {
+        nama: document.getElementById('inpNama').value.trim(),
+        nip: document.getElementById('inpNip').value.trim(),
+        nuptk: document.getElementById('inpNuptk').value.trim(),
+        instansi: document.getElementById('inpInstansi').value.trim(),
+        kabupaten: document.getElementById('inpKab').value.trim(),
+        provinsi: document.getElementById('inpProv').value.trim()
+      };
+      state.identity = identity;
+      saveJson(STORAGE_KEYS.IDENTITY, identity);
+
+      const shuffleQuestions = document.getElementById('chkShuffleQ').checked;
+      const shuffleOptions = document.getElementById('chkShuffleO').checked;
+
+      let pool = [...QUESTION_BANK];
+      let durationSec = 150 * 60;
+
+      if (state.mode === 'LATIHAN') {
+        const cat = document.getElementById('selCat').value;
+        const count = parseInt(document.getElementById('selCount').value, 10);
+        state.prefs = { ...state.prefs, shuffleQuestions, shuffleOptions, practiceCategory: cat, practiceCount: count };
+        if (cat !== 'ALL') pool = pool.filter(q => q.category === cat);
+        pool = (shuffleQuestions ? shuffleArray(pool) : pool).slice(0, Math.min(count, pool.length));
+        durationSec = Math.max(10, Math.round(pool.length * 1.875)) * 60;
+      } else {
+        state.prefs = { ...state.prefs, shuffleQuestions, shuffleOptions };
+        pool = shuffleQuestions ? shuffleArray(pool) : pool;
+      }
+      saveJson(STORAGE_KEYS.PREFS, state.prefs);
+
+      const items = pool.map(q => {
+        const keys = shuffleOptions ? shuffleArray(OPTION_KEYS) : [...OPTION_KEYS];
+        return {
+          questionId: q.id,
+          optionOrder: keys, // maps displayed A..E -> original key
+          answer: null,
+          doubt: false
+        };
+      });
+
+      state.exam = {
+        mode: state.mode,
+        identity,
+        startedAt: Date.now(),
+        durationSec,
+        remainingSec: durationSec,
+        currentIndex: 0,
+        items
+      };
+      state.warningsShown = { m15: false, m5: false, m1: false };
+
+      navigate('ujian');
+      startTimer();
+    }
+
+    // --- TIMER & WARNINGS ---
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      updateTimerDisplay();
+
+      state.timerInterval = setInterval(() => {
+        if (!state.exam) return;
+        state.exam.remainingSec -= 1;
+        updateTimerDisplay();
+
+        const rem = state.exam.remainingSec;
+        if (rem === 15 * 60 && !state.warningsShown.m15) {
+          state.warningsShown.m15 = true;
+          showToast('Peringatan Waktu', 'Waktu ujian tersisa 15 menit. Periksa kembali soal ragu-ragu.', 'warn');
+        } else if (rem === 5 * 60 && !state.warningsShown.m5) {
+          state.warningsShown.m5 = true;
+          showToast('Peringatan Waktu', 'Waktu ujian tersisa 5 menit. Segera selesaikan jawaban Anda.', 'warn');
+        } else if (rem === 60 && !state.warningsShown.m1) {
+          state.warningsShown.m1 = true;
+          showToast('Peringatan Terakhir', 'Waktu ujian tersisa 1 menit!', 'danger');
+        }
+
+        if (rem <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          showToast('Waktu Habis', 'Jawaban Anda dikumpulkan secara otomatis.', 'danger');
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function formatTimer(sec) {
+      const s = Math.max(0, sec);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(3, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('headerTimerText');
+      if (el && state.exam) {
+        el.textContent = formatTimer(state.exam.remainingSec);
+      }
+    }
+
+    // --- HALAMAN UJIAN CBT ---
+    function renderUjian() {
+      const exam = state.exam;
+      if (!exam) return renderBeranda();
+      const idx = exam.currentIndex;
+      const item = exam.items[idx];
+      const q = QUESTION_BANK.find(x => x.id === item.questionId);
+
+      const answeredCount = exam.items.filter(x => x.answer !== null).length;
+      const doubtCount = exam.items.filter(x => x.doubt).length;
+      const unansweredCount = exam.items.length - answeredCount;
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <!-- Question Card -->
+          <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-bold">Soal ${idx + 1} / ${exam.items.length}</span>
+                <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-semibold">${CATEGORIES[q.category]}</span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">${q.type === 'STUDI_KASUS' ? 'Studi Kasus' : 'SJT'} • ${q.subtopic}</span>
+              </div>
+              <span class="text-xs text-slate-500 font-medium">${escapeHtml(exam.identity.nama)}</span>
+            </div>
+
+            <div class="space-y-3">
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed bg-slate-50 border-l-4 border-navy-800 p-4 rounded-r-2xl">
+                ${escapeHtml(q.context)}
+              </p>
+              <p class="text-base sm:text-lg font-bold text-navy-950 leading-snug">
+                ${escapeHtml(q.question)}
+              </p>
+            </div>
+
+            <!-- Options A-E -->
+            <div class="space-y-2.5">
+              ${OPTION_KEYS.map((displayKey, i) => {
+                const origKey = item.optionOrder[i];
+                const text = q.options[origKey];
+                const selected = item.answer === origKey;
+                return `
+                  <button onclick="selectAnswer(${idx}, '${origKey}')" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+                    selected
+                      ? 'border-navy-900 bg-sky-50/90 shadow-xs'
+                      : 'border-slate-200 hover:border-sky-400 bg-white'
+                  }">
+                    <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center font-extrabold text-sm ${
+                      selected ? 'bg-navy-900 text-gold-400' : 'bg-slate-100 text-navy-900'
+                    }">${displayKey}</span>
+                    <span class="text-sm sm:text-base text-slate-800 leading-relaxed pt-0.5">${escapeHtml(text)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Controls -->
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button onclick="goQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
+                  ← Sebelumnya
+                </button>
+                <button onclick="toggleDoubt(${idx})" class="px-4 py-2.5 rounded-xl border text-sm font-bold transition ${
+                  item.doubt
+                    ? 'bg-amber-400 border-amber-500 text-navy-950'
+                    : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                }">
+                  ${item.doubt ? '★ Ragu-Ragu' : '☆ Ragu-Ragu'}
+                </button>
+                <button onclick="goQuestion(${idx + 1})" ${idx === exam.items.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold disabled:opacity-40 hover:bg-navy-800">
+                  Berikutnya →
+                </button>
+              </div>
+
+              <button onclick="confirmFinishExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-xs">
+                Selesai &amp; Kumpulkan
+              </button>
+            </div>
+          </div>
+
+          <!-- Number Navigation Panel -->
+          <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <h3 class="font-extrabold text-navy-900 text-sm uppercase tracking-wider">Navigasi Nomor Soal</h3>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2">
+                <div class="font-extrabold text-emerald-700 text-base">${answeredCount}</div>
+                <div class="text-emerald-800">Dijawab</div>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-2">
+                <div class="font-extrabold text-amber-700 text-base">${doubtCount}</div>
+                <div class="text-amber-800">Ragu-Ragu</div>
+              </div>
+              <div class="rounded-xl bg-slate-100 border border-slate-200 p-2">
+                <div class="font-extrabold text-slate-700 text-base">${unansweredCount}</div>
+                <div class="text-slate-600">Kosong</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-8 gap-1.5 max-h-80 overflow-y-auto nav-grid pr-1">
+              ${exam.items.map((it, i) => {
+                let cls = 'bg-white text-slate-700 border-slate-300 hover:border-navy-800';
+                if (it.doubt) cls = 'bg-amber-400 text-navy-950 border-amber-500 font-extrabold';
+                else if (it.answer !== null) cls = 'bg-emerald-600 text-white border-emerald-700 font-bold';
+                const ring = i === idx ? 'ring-2 ring-offset-1 ring-navy-900' : '';
+                return `<button onclick="goQuestion(${i})" class="h-9 rounded-lg border text-xs transition ${cls} ${ring}">${i + 1}</button>`;
+              }).join('')}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function selectAnswer(idx, origKey) {
+      state.exam.items[idx].answer = origKey;
+      render();
+    }
+
+    function toggleDoubt(idx) {
+      state.exam.items[idx].doubt = !state.exam.items[idx].doubt;
+      render();
+    }
+
+    function goQuestion(idx) {
+      if (!state.exam) return;
+      state.exam.currentIndex = Math.max(0, Math.min(state.exam.items.length - 1, idx));
+      render();
+    }
+
+    function confirmFinishExam() {
+      const exam = state.exam;
+      const answered = exam.items.filter(x => x.answer !== null).length;
+      const doubt = exam.items.filter(x => x.doubt).length;
+      const empty = exam.items.length - answered;
+
+      openModal({
+        title: 'Akhiri & Kumpulkan Ujian?',
+        desc: 'Pastikan seluruh jawaban telah diperiksa. Setelah dikumpulkan, Anda tidak dapat mengubah jawaban lagi.',
+        stats: [
+          { label: 'Dijawab', value: answered },
+          { label: 'Ragu-Ragu', value: doubt },
+          { label: 'Belum Dijawab', value: empty }
+        ],
+        confirmText: 'Ya, Kumpulkan',
+        onConfirm: submitExam
+      });
+    }
+
+    function submitExam() {
+      const exam = state.exam;
+      if (!exam) return;
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+
+      const usedSec = Math.max(1, exam.durationSec - exam.remainingSec);
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      const byCat = {
+        TEKNIS: { total: 0, correct: 0 },
+        MANAJERIAL: { total: 0, correct: 0 },
+        SOSKUL: { total: 0, correct: 0 },
+        STUDI_KASUS: { total: 0, correct: 0 }
+      };
+
+      const details = exam.items.map((item, i) => {
+        const q = QUESTION_BANK.find(x => x.id === item.questionId);
+        byCat[q.category].total += 1;
+        const isUnanswered = item.answer === null;
+        const isCorrect = !isUnanswered && item.answer === q.answer;
+        if (isUnanswered) unanswered += 1;
+        else if (isCorrect) { correct += 1; byCat[q.category].correct += 1; }
+        else wrong += 1;
+
+        return {
+          number: i + 1,
+          questionId: q.id,
+          optionOrder: item.optionOrder,
+          userAnswer: item.answer,
+          correctAnswer: q.answer,
+          isCorrect,
+          isUnanswered,
+          doubt: item.doubt
+        };
+      });
+
+      const total = exam.items.length;
+      const score = Number(((correct / total) * 100).toFixed(2));
+
+      const result = {
+        id: 'UKKJ-' + Date.now(),
+        mode: exam.mode,
+        identity: exam.identity,
+        date: new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }),
+        total,
+        correct,
+        wrong,
+        unanswered,
+        score,
+        percent: score,
+        usedSec,
+        byCat,
+        details
+      };
+
+      state.lastResult = result;
+      state.history = [result, ...state.history].slice(0, 30);
+      saveJson(STORAGE_KEYS.HISTORY, state.history);
+      state.exam = null;
+
+      navigate('hasil');
+    }
+
+    // --- HALAMAN HASIL UJIAN ---
+    function renderHasil() {
+      const r = state.lastResult;
+      if (!r) return renderBeranda();
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 print-card">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+              <div>
+                <span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-gold-100 text-navy-900 border border-gold-500/40">Laporan Hasil Simulasi UKKJ</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">${escapeHtml(r.identity.nama)}</h2>
+                <p class="text-sm text-slate-500">${escapeHtml(r.identity.instansi)} • ${escapeHtml(r.identity.kabupaten)}, ${escapeHtml(r.identity.provinsi)}</p>
+                <p class="text-xs text-slate-400 mt-1">Tanggal: ${escapeHtml(r.date)} • Waktu Digunakan: ${Math.floor(r.usedSec / 60)} menit ${r.usedSec % 60} detik</p>
+              </div>
+              <div class="bg-navy-900 text-white rounded-2xl px-6 py-4 text-center border-2 border-gold-500">
+                <div class="text-xs uppercase text-gold-400 font-bold">Nilai Akhir</div>
+                <div class="text-3xl font-extrabold">${r.score}</div>
+                <div class="text-xs text-sky-200">${r.percent}%</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Total Soal</div>
+                <div class="text-2xl font-extrabold text-navy-900">${r.total}</div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+                <div class="text-xs text-emerald-700">Benar</div>
+                <div class="text-2xl font-extrabold text-emerald-800">${r.correct}</div>
+              </div>
+              <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4">
+                <div class="text-xs text-rose-700">Salah</div>
+                <div class="text-2xl font-extrabold text-rose-800">${r.wrong}</div>
+              </div>
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+                <div class="text-xs text-amber-700">Tidak Dijawab</div>
+                <div class="text-2xl font-extrabold text-amber-800">${r.unanswered}</div>
+              </div>
+            </div>
+
+            <!-- Category Chart (SVG Bar Chart) -->
+            <div class="mt-7">
+              <h3 class="font-bold text-navy-900 mb-3">Grafik Capaian per Kategori Kompetensi</h3>
+              <div id="categoryChart" class="space-y-3"></div>
+            </div>
+
+            <p class="mt-6 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <strong>Catatan:</strong> Nilai simulasi bukan nilai kelulusan resmi UKKJ.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-3 no-print">
+              <button onclick="navigate('pembahasan')" class="px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm">LIHAT PEMBAHASAN</button>
+              <button onclick="openIdentityFor(state.lastResult.mode)" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm">ULANGI UJIAN</button>
+              <button onclick="window.print()" class="px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm">CETAK HASIL</button>
+              <button onclick="navigate('beranda')" class="px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm">KEMBALI KE BERANDA</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindResultCharts() {
+      const r = state.lastResult;
+      const el = document.getElementById('categoryChart');
+      if (!r || !el) return;
+
+      el.innerHTML = Object.entries(r.byCat).map(([key, val]) => {
+        const pct = val.total ? Math.round((val.correct / val.total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+              <span class="text-slate-700">${CATEGORIES[key]}</span>
+              <span class="text-navy-900">${val.correct}/${val.total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200">
+              <div class="h-full bg-gradient-to-r from-navy-800 to-sky-500 rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- HALAMAN PEMBAHASAN ---
+    function renderPembahasan() {
+      const r = state.lastResult;
+      if (!r) return renderBeranda();
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-5 border border-slate-200">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Pembahasan Soal</h2>
+              <p class="text-sm text-slate-500">Peserta: ${escapeHtml(r.identity.nama)} • Nilai: ${r.score}</p>
+            </div>
+            <button onclick="navigate('hasil')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold hover:bg-slate-50">← Kembali ke Hasil</button>
+          </div>
+
+          ${r.details.map(d => {
+            const q = QUESTION_BANK.find(x => x.id === d.questionId);
+            const badge = d.isUnanswered
+              ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Tidak Dijawab</span>'
+              : d.isCorrect
+                ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Benar</span>'
+                : '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">Salah</span>';
+
+            return `
+              <article class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-extrabold text-navy-900">No. ${d.number}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 font-semibold">${CATEGORIES[q.category]}</span>
+                    <span class="text-xs text-slate-500">${q.subtopic}</span>
+                  </div>
+                  ${badge}
+                </div>
+                <p class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl">${escapeHtml(q.context)}</p>
+                <p class="font-bold text-navy-950">${escapeHtml(q.question)}</p>
+                <div class="text-sm space-y-1">
+                  <p><strong class="text-emerald-700">Kunci Jawaban: ${q.answer}</strong> — ${escapeHtml(q.options[q.answer])}</p>
+                  <p><strong class="text-slate-700">Jawaban Anda:</strong> ${d.userAnswer ? `${d.userAnswer} — ${escapeHtml(q.options[d.userAnswer])}` : 'Kosong'}</p>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-sm space-y-1.5">
+                  <p class="font-bold text-navy-900">Alasan Jawaban Paling Tepat</p>
+                  <p class="text-slate-700">${escapeHtml(q.explanation)}</p>
+                  <p class="text-slate-600 text-xs"><strong>Analisis Opsi Lain:</strong> ${escapeHtml(q.distractorNote)}</p>
+                  <p class="text-navy-800 text-xs"><strong>Referensi / Regulasi:</strong> ${escapeHtml(q.regulation)}</p>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- HALAMAN BANK SOAL ---
+    function renderBankSoal() {
+      const filtered = QUESTION_BANK.filter(q => {
+        const matchCat = state.bankFilter === 'ALL' || q.category === state.bankFilter;
+        const term = state.bankSearch.toLowerCase();
+        const matchText = !term || q.context.toLowerCase().includes(term) || q.subtopic.toLowerCase().includes(term);
+        return matchCat && matchText;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-2xl font-extrabold text-navy-900">Bank Soal UKKJ (80 Soal)</h2>
+                <p class="text-sm text-slate-500">68 Soal SJT + 12 Soal Studi Kasus • Menampilkan ${filtered.length} soal</p>
+              </div>
+              <button onclick="navigate('beranda')" class="text-sm font-bold text-navy-900 hover:underline">← Beranda</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${['ALL', 'TEKNIS', 'MANAJERIAL', 'SOSKUL', 'STUDI_KASUS'].map(cat => `
+                <button onclick="setBankFilter('${cat}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                  state.bankFilter === cat ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }">${cat === 'ALL' ? 'Semua' : CATEGORIES[cat]}</button>
+              `).join('')}
+            </div>
+            <input type="text" oninput="setBankSearch(this.value)" value="${escapeAttr(state.bankSearch)}" placeholder="Cari topik atau kata kunci soal..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.slice(0, 25).map(q => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-extrabold text-navy-900">#${q.id}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-semibold">${CATEGORIES[q.category]}</span>
+                  <span class="text-slate-500">${q.type} • ${q.subtopic}</span>
+                  <span class="ml-auto font-bold text-emerald-700">Kunci: ${q.answer}</span>
+                </div>
+                <p class="text-sm text-slate-700">${escapeHtml(q.context)}</p>
+                <p class="text-xs text-slate-500"><strong>Pembahasan:</strong> ${escapeHtml(q.explanation)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setBankFilter(cat) { state.bankFilter = cat; render(); }
+    function setBankSearch(val) { state.bankSearch = val; render(); }
+
+    // --- HALAMAN RIWAYAT HASIL ---
+    function renderRiwayat() {
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-extrabold text-navy-900">Riwayat Hasil Simulasi</h2>
+              <p class="text-sm text-slate-500">Tersimpan di perangkat Anda (LocalStorage)</p>
+            </div>
+            <button onclick="navigate('beranda')" class="text-sm font-bold text-navy-900 hover:underline">← Beranda</button>
+          </div>
+
+          ${state.history.length === 0 ? `
+            <p class="text-sm text-slate-500 py-8 text-center">Belum ada riwayat ujian. Silakan mulai simulasi atau latihan soal.</p>
+          ` : `
+            <div class="divide-y divide-slate-100">
+              ${state.history.map((h, idx) => `
+                <div class="py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-navy-900">${escapeHtml(h.identity.nama)} <span class="text-xs font-normal text-slate-500">(${h.mode})</span></div>
+                    <div class="text-xs text-slate-500">${escapeHtml(h.date)} • Benar ${h.correct}/${h.total}</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="text-lg font-extrabold text-navy-900">${h.score}</span>
+                    <button onclick="openHistoryResult(${idx})" class="px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold hover:bg-navy-800">Detail</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openHistoryResult(idx) {
+      state.lastResult = state.history[idx];
+      navigate('hasil');
+    }
+
+    // Security escaping
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
